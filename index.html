@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MLOps Unboxed</title>
+<meta name="claude:search" content="An interactive visual explainer of how a machine learning model is trained on AWS from GitHub, told as a story about renting a kitchen. The reader steps through 13 stages on an illustrated architecture map, opens a clickable mind map, copies the real commands, and listens to a voice tour, asks questions, and practises with a recall mode, an ordering game and interview questions. Also: AWS SageMaker study guide, architecture diagram, MLOps memory palace.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1311);--ink:light-dark(#2a1613,#fbeee9);--soft:light-dark(#fdeae4,#2e1d19);--mute:light-dark(#6d4f49,#cdb0a8);--line:light-dark(#ecc9bf,#573a33);--red:#c9301c;--redtext:light-dark(#b52714,#ff9d8c);--butter:#ffd35c;--teal:light-dark(#0f5c63,#8bd6da)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,"Trebuchet MS",sans-serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:22px}p{margin:0;max-width:68ch}
+.band{padding:clamp(28px,4.5vw,60px) max(5vw,16px)}.in{max-width:1180px;margin:auto;display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+button{font:600 16px "Nunito Sans",system-ui,sans-serif;min-height:44px;border:0;border-radius:10px;padding:8px 16px;cursor:pointer;background:var(--soft);color:var(--ink)}
+button[aria-pressed=true]{background:var(--red);color:#fff}:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.scroll,pre{overflow-x:auto}
+pre{margin:0;background:#2a1613;color:#ffeee6;border-radius:10px;padding:16px;font:14px/1.6 ui-monospace,Consolas,monospace}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+
+<style>
+.hero{background:var(--red);color:#fff}.hero .in{gap:16px}.hero button{background:#fff;color:#2a1613}.hero button[aria-pressed=true]{background:var(--butter);color:#2a1613}
+.floor{background:#fff1e6;border-radius:16px}.floor svg{display:block;width:100%;min-width:700px;height:auto}
+svg [role=button]{cursor:pointer}svg [role=button]:focus-visible{outline:3px solid #0f5c63}
+.steps{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:5px}.steps button{padding:0;text-align:center}
+@media(max-width:700px){.steps{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.node{transition:opacity .25s}.edge{transition:opacity .25s}.edge.on path{stroke-dasharray:9 7;animation:go 1s linear infinite}@keyframes go{to{stroke-dashoffset:-32}}
+</style>
+<header class="band hero"><div class="in">
+<h1>MLOps Unboxed</h1>
+<p style="font:600 24px/1.25 Fredoka,sans-serif">Train a model on AWS: you order, AWS cooks, S3 keeps the dish</p>
+<p>Training a model on AWS works like renting a professional kitchen for one big dish. Press Next to walk through it, or tap any object.</p>
+<div class="row"><button id="mode-learn" aria-pressed="true">Show names</button><button id="mode-test" aria-pressed="false">Hide names, test me</button><button id="mode-all">See everything at once</button></div>
+<div class="floor scroll"><svg id="map" viewBox="0 0 900 560" role="group" aria-label="Kitchen map: you order through GitHub, GitHub enters AWS with a temporary badge, SageMaker trains, S3 keeps the results"></svg></div>
+<div class="steps" id="steps"></div>
+<div class="row"><button id="prev">Back</button><button id="next">Next step</button></div>
+<style>.voice{background:#8f1e0e;border-radius:14px;padding:16px;display:grid;gap:12px}.voice select{font:16px "Nunito Sans",system-ui,sans-serif;min-height:44px;border:0;border-radius:10px;padding:8px;background:#fff;color:#2a1613;max-width:100%}.voice label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#cap{font-size:19px;min-height:1.6em;max-width:none}</style>
+<div class="voice"><div class="row"><button id="tour" aria-pressed="false">Play the voice tour</button><button id="hear">Explain this step aloud</button><button id="hush">Stop voice</button></div>
+<div class="row"><label>Speed <select id="rate"><option value="0.8">Slow</option><option value="0.95" selected>Normal</option><option value="1.2">Fast</option></select></label></div>
+<p id="cap">The teacher's words will appear here while the voice speaks.</p></div>
+</div></header>
+
+<style>
+#card{display:grid;gap:18px}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}.two>*{align-self:start}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+#card .big{font-size:20px}.lab{font-weight:700;color:var(--redtext);display:block}.note{background:var(--butter);color:#2a1613;border-radius:10px;padding:14px 16px;max-width:none}
+#card .code{display:grid;gap:10px}
+</style>
+<main>
+<section class="band" id="detail" aria-live="polite"><div class="in"><div id="card"></div></div></section>
+
+<style>.ask{background:#0f4a50;color:#fff}.ask form{display:flex;flex-wrap:wrap;gap:8px}.ask input{flex:1 1 240px;min-height:48px;font:16px "Nunito Sans",system-ui,sans-serif;border:0;border-radius:10px;padding:10px 14px;background:#fff;color:#2a1613}.ask button{background:#ffd35c;color:#2a1613}#sugg button{background:#07282c;color:#fff}#ans{background:#07282c;border-radius:14px;padding:20px;display:grid;gap:8px}#ans h3{color:#ffd35c}</style>
+<section class="band ask"><div class="in"><h2>Ask the teacher</h2><p>Type a question in simple words. The answer appears here and is read aloud. Answers are prepared in advance, so they cover this setup only.</p>
+<form id="askf"><input id="q" aria-label="Your question" placeholder="Why do we need a storeroom?" autocomplete="off"><button>Ask</button><button type="button" id="mic" hidden>Speak my question</button></form>
+<div class="row" id="sugg"></div><div id="ans" aria-live="polite"><h3>Try a question</h3><p>Tap one of the examples above, or type your own.</p></div></div></section>
+
+<style>.hand{background:var(--soft)}.fingers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:end}
+.fingers button{background:var(--butter);color:#2a1613;border-radius:70px 70px 12px 12px;padding:44px 10px 16px;display:grid;gap:4px;align-content:start;text-align:center}
+.fingers b{font:600 24px Fredoka,sans-serif}.fingers button:nth-child(1){min-height:200px}.fingers button:nth-child(2){min-height:245px}.fingers button:nth-child(3){min-height:270px}.fingers button:nth-child(4){min-height:250px}.fingers button:nth-child(5){min-height:190px}
+@media(max-width:700px){.fingers{grid-template-columns:minmax(0,1fr)}.fingers button{min-height:0!important;border-radius:12px 60px 60px 12px;padding:14px 18px;text-align:left}}</style>
+<section class="band hand"><div class="in"><h2>Remember all 13 steps on one hand</h2>
+<p>Hold up your hand and say one word per finger: Ready, Build, Connect, Cook, Close. If you know the five words, each one brings back its steps.</p>
+<div class="fingers" id="fingers"></div></div></section>
+
+<style>.mm svg{display:block;width:100%;min-width:700px;height:auto;color:var(--ink)}#mmcard{background:var(--soft);border-radius:14px;padding:20px;display:grid;gap:10px;min-height:150px}</style>
+<section class="band"><div class="in"><h2>Mind map: six questions the setup answers</h2>
+<p>Any cloud project answers these same six questions. Tap a leaf for the plain meaning and the technical one.</p>
+<div class="mm scroll"><svg id="mm" viewBox="0 0 900 540" role="group" aria-label="Mind map of the AWS training setup in six branches"></svg></div>
+<div id="mmcard" aria-live="polite"></div></div></section>
+
+<style>.traps{background:#0f4a50;color:#fff}.traps ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:26px 32px}.traps h3{color:var(--butter);margin-bottom:6px}.traps pre{margin-top:10px;background:#07282c}</style>
+<section class="band traps"><div class="in"><h2>Common traps, and how to avoid them</h2>
+<p>These come from comparing the project guide with its scripts. Knowing them is what makes you sound experienced.</p>
+<ol>
+<li><h3>The region must be us-east-1</h3><p>The workflows and scripts are fixed to it. A bucket or stack in Mumbai will not be found.</p></li>
+<li><h3>The guide looks for the wrong image tag</h3><p>It searches for a short 7-letter tag, but the workflow writes a long one with run numbers. The result is "image not found". Step 9 here uses a command that works.</p></li>
+<li><h3>Changing sagemaker.yaml does not change the GPU</h3><p>The GitHub route has <code>ml.g5.xlarge</code> written directly in <code>create_training_request.py</code>. So the quota you need is g5, even though the config file says g6e.</p></li>
+<li><h3>The test set is now 1,000 articles</h3><p>The guide's 25-minute evaluation was measured on 100. With 1,000, it could pass the workflow's 90-minute limit. Use 2,000 / 100 / 100 for a first run.</p></li>
+<li><h3>One GitHub badge office per AWS account</h3><p>If another project already added GitHub as an identity provider in this account, step 5 fails with "already exists". Check first with <code>aws iam list-open-id-connect-providers</code>.</p></li>
+<li><h3>A full shelf blocks deletion</h3><p>The stack cannot be deleted while ECR still holds images. Empty ECR first.</p></li>
+</ol></div></section>
+
+<style>.path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:4px solid var(--red)}.path div{padding:18px 20px 0 0;display:grid;gap:8px;align-content:start}@media(max-width:760px){.path{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band"><div class="in"><h2>If your GPU quota is 0, go this way</h2>
+<div class="path"><div><h3>Do now on AWS</h3><p>Steps 1 to 10. None needs a GPU. Storage and the secret cost a little, so set a budget alert first.</p></div>
+<div><h3>Train free on Colab</h3><p>The project includes <code>notebooks/colab_summarizer_training.ipynb</code>. Upload it to Google Colab, choose a T4 GPU and run it. It trains the same model.</p></div>
+<div><h3>Return for steps 11 and 12</h3><p>Request the g5 quota now. When it is approved, run the real SageMaker job. The guide puts a 2,000-article run at about $0.12.</p></div></div></div></section>
+
+<style>.more{background:var(--soft)}.more dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px 32px}.more dt{font:600 22px/1.15 Fredoka,sans-serif;margin-bottom:6px}.more dd{margin:0}</style>
+<section class="band more"><div class="in"><h2>Beyond the 13 steps</h2><dl>
+<div><dt>The direct route</dt><dd>You can skip GitHub Actions and start training from your terminal with <code>summarizer-sagemaker</code>. It suits experiments. The GitHub route is better for teams because every run is recorded.</dd></div>
+<div><dt>If AWS gives no GPU</dt><dd>Rent one from a provider such as RunPod or Modal. The idea stays the same: bring data from S3, train, and send the model back to S3.</dd></div>
+<div><dt>Training on your own computer</dt><dd>It works with an NVIDIA GPU or a powerful Apple Mac. On a normal processor it is very slow, so use a tiny sample.</dd></div>
+<div><dt>One script instead of many commands</dt><dd>Run each command by hand first to understand it. Later, put them in one Bash script so the setup can be repeated.</dd></div>
+<div><dt>What comes next: serving the model</dt><dd>FastAPI answers requests using the model, and Streamlit gives people a simple screen. Both then need a place to run.</dd></div>
+<div><dt>Watching it after launch</dt><dd>Weights &amp; Biases follows training. Logfire records what the live application does, so you can find problems.</dd></div>
+</dl></div></section>
+
+<style>.game{background:var(--bg)}#pool{display:flex;flex-wrap:wrap;gap:8px}#pool button{background:var(--soft)}#pool button.no{background:var(--red);color:#fff}#done{margin:0;padding-left:26px;columns:2 260px}#done li{break-inside:avoid;padding:2px 0}</style>
+<section class="band game"><div class="in"><h2>Can you put the steps in order?</h2>
+<p id="gmsg" aria-live="polite"></p><div id="pool"></div><ol id="done"></ol><div class="row"><button id="again" style="background:var(--red);color:#fff">Shuffle and restart</button></div></div></section>
+
+<style>.say{background:var(--butter);color:#2a1613}.say p{max-width:74ch}.say .two p{font-size:18px}.qa details{border-top:1px solid var(--line);padding:4px 0}.qa summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}.qa details p{padding-bottom:14px}</style>
+<section class="band say"><div class="in"><h2>Say it to anyone</h2><div class="two">
+<div><h3>30 seconds, to a non-technical person</h3><br><p>"We needed a very powerful computer for a few minutes to teach a model to summarise news. Buying one makes no sense, so we rent it from Amazon. GitHub places the order, Amazon switches the machine on, trains the model, saves the result in storage and switches off. No permanent passwords are shared, and a time limit stops the machine if something gets stuck."</p></div>
+<div><h3>2 minutes, to an engineer</h3><br><p>"One CloudFormation stack creates a GitHub OIDC provider, an immutable ECR repository and two least-privilege roles. GitHub Actions assumes its role with a short-lived token. It publishes the training image, prepares the data into S3, then calls CreateTrainingJob with the image digest, data path, secret ARN and a runtime cap. SageMaker assumes its own role, pulls the image and data, reads tokens from Secrets Manager, trains on one GPU and writes model.tar.gz to S3. A last workflow scores it with ROUGE."</p></div></div></div></section>
+<section class="band qa"><div class="in"><h2>Questions people will ask you</h2><p>Answer aloud before opening each one.</p><div id="qa"></div></div></section>
+
+<style>.plan{background:var(--soft)}.plan label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}.plan input{width:24px;height:24px;margin:2px 0;accent-color:var(--red)}</style>
+<section class="band plan"><div class="in"><h2>From beginner to expert in seven sittings</h2><p>Tick one only when you have done it without looking. Ticks are saved in this browser.</p><div id="plan"></div></div></section>
+</main>
+
+<script>{
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const I='#2a1613',R='#d93a26',B='#ffd35c',T='#0f6a72',W='#fff';
+const box=(x,y,w,h,f,r=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${I}" stroke-width="3"/>`;
+const N={
+you:{x:85,y:80,k:'You',a:'Terminal: aws + gh',s:1,d:`<circle cx="0" cy="-26" r="16" fill="#e8a57c" stroke="${I}" stroke-width="3"/><path d="M-28 34V14Q-28-6 0-6T28 14V34Z" fill="${T}" stroke="${I}" stroke-width="3"/>`+box(14,2,18,28,W,3)},
+github:{x:85,y:315,k:'Kitchen manager',a:'GitHub Actions',s:6,d:box(-32,-36,64,70,W,6)+box(-14,-43,28,14,B,4)+`<path d="M-20-14h8M-20 2h8M-20 18h8" stroke="${R}" stroke-width="5"/><path d="M-4-14h26M-4 2h26M-4 18h18" stroke="${I}" stroke-width="3"/>`},
+door:{x:262,y:315,k:'Badge at the door',a:'OIDC + IAM role',s:7,d:box(-27,-40,54,76,T,4)+`<circle cx="15" cy="2" r="4" fill="${B}"/>`+box(-18,-28,24,30,B,3)+`<circle cx="-6" cy="-18" r="5" fill="${I}"/><path d="M-14-5h16" stroke="${I}" stroke-width="3"/>`},
+cfn:{x:425,y:90,k:'Blueprint',a:'CloudFormation',s:5,d:box(-42,-30,84,60,'#2f7f9e',4)+`<path d="M-28 16V-12H4V16ZM4 2H28V16H4M-12-12V2" fill="none" stroke="#fff" stroke-width="3"/>`},
+quota:{x:628,y:90,k:'Oven permit',a:'GPU quota',s:2,d:box(-34,-34,68,62,W,4)+`<path d="M-20-18h40M-20-6h26" stroke="${I}" stroke-width="3"/><circle cx="14" cy="12" r="12" fill="${R}" stroke="${I}" stroke-width="3"/>`},
+safe:{x:800,y:90,k:'Locked safe',a:'Secrets Manager',s:8,d:box(-36,-36,72,66,'#8b8f98',6)+box(-26,-26,52,46,'#b9bec7',4)+`<circle cy="-3" r="12" fill="${B}" stroke="${I}" stroke-width="3"/><path d="M0-15V9M-12-3H12" stroke="${I}" stroke-width="3"/>`},
+ecr:{x:455,y:300,k:'Packed kit',a:'Docker image in ECR',s:9,d:box(-42,-8,84,42,'#d99a5b',3)+box(-24,-42,48,34,'#eab97f',3)+`<path d="M-8-42V-26H8V-42M-8-8V8H8V-8" fill="${W}" stroke="${I}" stroke-width="2"/>`},
+oven:{x:765,y:305,k:'Big oven',a:'SageMaker GPU job',s:11,d:box(-60,-58,120,104,'#5a5f69',8)+box(-44,-28,88,60,'#33201c',6)+`<path d="M-26 28Q-34 4-16-10Q-14 4-6 6Q-6-14 8-24Q8-4 20 0Q32 12 24 28Z" fill="${R}"/><path d="M-10 28Q-14 14 0 6Q14 14 10 28Z" fill="${B}"/><circle cx="-42" cy="-43" r="6" fill="${B}"/><circle cx="-22" cy="-43" r="6" fill="${W}"/><circle cx="42" cy="-43" r="6" fill="${R}"/>`},
+s3:{x:560,y:468,k:'Storeroom',a:'S3 bucket',s:4,d:box(-64,-42,128,76,'#b9713d',4)+`<path d="M-64-4H64" stroke="${I}" stroke-width="4"/>`+box(-52,-30,22,24,R,4)+box(-22,-34,26,28,B,4)+box(14,-28,38,22,W,3)+box(-50,6,34,24,W,3)+box(-6,8,20,22,T,4)+box(24,4,28,26,B,4)}};
+const E={
+order:['M85 164V262','order',112,212],show:['M124 315H226','shows ID',175,302],
+once:['M130 72Q250 38 374 76','deploy once',250,42],
+bA:['M374 112Q290 170 268 264','builds',300,196],bB:['M432 174V248','builds',462,205],
+push:['M298 308H404','push image',350,292],up:['M290 398Q340 470 486 474','upload data',362,468],
+pull:['M506 300H694','pull image',600,288],load:['M604 418L698 344','load data',618,372],save:['M790 400Q760 474 636 474','save model',760,468],
+keys:['M796 172L784 236','API keys',832,205],permit:['M652 172L712 240','allows',650,205]};
+const S=[
+['Get your tools','Ready','Collect your phone, address book and recipe copy.','You need two remote controls on your laptop: aws controls Amazon, gh controls GitHub. You also need your own copy of the project code.','Without your own GitHub copy, the workflows would run in the teacher\'s account, and you cannot store your settings there.',['you','github'],['order'],`# Use Git Bash, not cmd. Install once (Windows):
+winget install Git.Git GitHub.cli Amazon.AWSCLI astral-sh.uv
+# Close and reopen Git Bash, then:
+gh auth login
+cat > ~/uds.env <<'EOF'
+export GH_OWNER=your-github-username
+export REPO_NAME=uds-dl-project
+export GH_FULL=$GH_OWNER/$REPO_NAME
+export AWS_REGION=us-east-1
+export AWS_BRANCH=deployment/aws
+EOF
+source ~/uds.env          # run this in every new window
+# Run inside the project folder you cloned. Do this once:
+git remote rename origin upstream
+gh repo create "$GH_FULL" --private --source=. --remote=origin
+git push -u origin "$AWS_BRANCH"
+gh repo edit "$GH_FULL" --default-branch "$AWS_BRANCH"`,'gh repo view "$GH_FULL" shows your repo.'],
+['Check the account and oven permit','Ready','Ask the landlord if you may use the big oven.','AWS gives every account a limit for each machine type. For GPU machines, new accounts often start at 0. That limit is called a quota.','With a quota of 0, everything else can be perfect and training still will not start. Check this first because approval can take days.',['you','quota','oven'],['permit'],`aws configure             # region: us-east-1, output: json
+aws sts get-caller-identity
+aws service-quotas list-service-quotas \\
+  --service-code sagemaker --region us-east-1 \\
+  --query "Quotas[?QuotaName=='ml.g5.xlarge for training job usage'].[Value,QuotaCode]" \\
+  --output text
+# See today's price for this machine
+aws pricing get-products --region us-east-1 --service-code AmazonSageMaker \\
+  --filters Type=TERM_MATCH,Field=instanceType,Value=ml.g5.xlarge \\
+  --max-results 5 --output json | head -n 40`,'The first number is 1 or more. If it is 0, request an increase.'],
+['Find your GitHub ID','Ready','Look up the exact name printed on your ID card.','AWS must recognise your project and nobody else\'s. Newer GitHub projects have an ID card containing both names and permanent numbers.','If one character differs, the door stays shut and you see AccessDenied. The numbers stop someone reusing your old name to get in.',['github','door'],['show'],`gh api "repos/$GH_FULL" --jq .created_at
+# Created on or after 2026-07-15 (or renamed since): names + numbers
+export GH_SUBJECT=$(gh api "repos/$GH_FULL" \\
+  --jq '"\\(.owner.login)@\\(.owner.id)/\\(.name)@\\(.id)"')
+# Older repo, never renamed: names only
+# export GH_SUBJECT="$GH_FULL"
+echo "$GH_SUBJECT"`,'It prints owner@number/repo@number.'],
+['Make the storeroom','Build','Rent a private storeroom for ingredients and finished dishes.','An S3 bucket is a private online folder. Your data goes in, and the trained model comes back to it.','The GPU machine is thrown away after training. Anything not saved in S3 is lost with it.',['you','s3'],[],`export AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+export DATA_BUCKET="uds-summarizer-data-$AWS_ACCOUNT_ID"
+aws s3 mb "s3://$DATA_BUCKET" --region us-east-1
+echo "export DATA_BUCKET=$DATA_BUCKET" >> ~/uds.env
+# Confirm that the public cannot see it: all four must be true
+aws s3api get-public-access-block --bucket "$DATA_BUCKET"`,'aws s3 ls "s3://$DATA_BUCKET" gives no error.'],
+['Build from the blueprint','Build','Hand over one blueprint and the fittings are built for you.','One file describes four things: GitHub\'s badge office, a badge for GitHub, a badge for SageMaker and a shelf for your packed kit. AWS builds all four together.','Clicking them by hand is slow and easy to get wrong. A file can be reviewed, repeated and deleted in one go. This is called infrastructure as code.',['you','cfn','door','ecr'],['once','bA','bB'],`# Check the blueprint for mistakes first
+aws cloudformation validate-template \\
+  --template-body file://infra/aws-training.yaml
+aws cloudformation deploy \\
+  --template-file infra/aws-training.yaml \\
+  --stack-name uds-summarizer-training \\
+  --parameter-overrides DataBucket="$DATA_BUCKET" \\
+    DataPrefix=uds-summarizer \\
+    GitHubRepository="$GH_SUBJECT" GitHubBranch="$AWS_BRANCH" \\
+  --capabilities CAPABILITY_IAM --region us-east-1
+aws cloudformation describe-stacks \\
+  --stack-name uds-summarizer-training \\
+  --query 'Stacks[0].Outputs' --output table`,'The stack is CREATE_COMPLETE and shows three outputs.'],
+['Give GitHub the addresses','Connect','Give the manager the address list and a few private notes.','GitHub needs to know which badge to use, which shelf and which storeroom. Addresses are variables, which are visible. Tokens are secrets, which are hidden.','Without them, the workflows start but do not know where anything is. A token saved as a variable would be readable, so never mix the two.',['you','github'],['order'],`out() { aws cloudformation describe-stacks \\
+  --stack-name uds-summarizer-training \\
+  --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
+gh variable set AWS_ROLE_ARN            -R "$GH_FULL" -b "$(out GitHubRoleArn)"
+gh variable set SAGEMAKER_ROLE_ARN      -R "$GH_FULL" -b "$(out TrainingRoleArn)"
+gh variable set TRAINING_REPOSITORY_URI -R "$GH_FULL" -b "$(out TrainingRepositoryUri)"
+gh variable set DATA_BUCKET             -R "$GH_FULL" -b "$DATA_BUCKET"
+gh secret set HF_TOKEN -R "$GH_FULL"         # paste when asked
+gh secret set WANDB_API_KEY -R "$GH_FULL"    # optional, training charts
+gh secret set LOGFIRE_TOKEN -R "$GH_FULL"    # optional, app logs`,'gh variable list -R "$GH_FULL" shows four variables.'],
+['Test the badge','Connect','Send the manager to the door once, before dinner service.','A tiny workflow does only one thing: enter AWS and say who it is. This small early test is called a canary.','It finds a wrong ID in about 30 seconds, rather than halfway through a long and paid run.',['github','door'],['order','show'],`gh workflow run "OIDC canary" -R "$GH_FULL" --ref "$AWS_BRANCH"
+gh run watch -R "$GH_FULL"
+gh run view -R "$GH_FULL" --log`,'The log shows assumed-role and GitHubRole. If denied, compare the printed subject with GH_SUBJECT, then repeat step 5.'],
+['Lock the keys in the safe','Connect','Put the private keys in a safe that only the oven may open.','The training machine needs tokens for Hugging Face and the tracking tools. They stay in Secrets Manager, and the job receives only the safe\'s address.','GitHub secrets help GitHub\'s machine. SageMaker is a different machine, so it needs its own safe. Tokens never appear in job settings or logs.',['you','safe','oven'],['keys'],`# Tip: easier to paste tokens in the AWS Console,
+# so they do not stay in your terminal history
+aws secretsmanager create-secret --region us-east-1 \\
+  --name uds-summarizer/training-credentials \\
+  --secret-string '{"HF_TOKEN":"...","WANDB_API_KEY":"","LOGFIRE_TOKEN":""}'
+gh variable set TRAINING_SECRET_ARN -R "$GH_FULL" -b "$(aws secretsmanager \\
+  describe-secret --region us-east-1 \\
+  --secret-id uds-summarizer/training-credentials --query ARN --output text)"`,'You now have five variables. The secret has a small monthly charge.'],
+['Pack the cooking kit','Cook','Pack recipe, tools and spices into one sealed box.','A Docker image holds the code and every library at fixed versions. GitHub builds it and puts it on the ECR shelf.','The rented machine starts empty. The box makes it behave the same every time. Its digest is a fingerprint proving exactly which box was used.',['github','door','ecr'],['order','show','push'],`gh workflow run "Publish training image" -R "$GH_FULL" --ref "$AWS_BRANCH"
+gh run watch -R "$GH_FULL"
+# Corrected command: takes the newest image
+export DIGEST=$(aws ecr describe-images --region us-east-1 \\
+  --repository-name uds-summarizer-training \\
+  --query 'sort_by(imageDetails,&imagePushedAt)[-1].imageDigest' --output text)
+gh variable set TRAINING_IMAGE_DIGEST -R "$GH_FULL" -b "$DIGEST"`,'echo "$DIGEST" starts with sha256:'],
+['Bring the ingredients','Cook','Wash, chop and store the ingredients.','GitHub downloads news articles with their summaries, cleans them, splits them into train, validation and test sets, and uploads them to S3.','Preparing data on a GPU machine wastes expensive time. The test set is kept apart so the final score is honest.',['github','door','s3'],['order','show','up'],`# First set limits to 2000 / 100 / 100 in configs/data.yaml,
+# then commit and push
+gh workflow run "Prepare training data" -R "$GH_FULL" --ref "$AWS_BRANCH"
+gh run watch -R "$GH_FULL"
+aws s3 ls "s3://$DATA_BUCKET/uds-summarizer/datasets/"
+export DATA_S3="s3://$DATA_BUCKET/uds-summarizer/datasets/run-<number>-1/"`,'A new run-... folder appears in S3. Copy its name into DATA_S3.'],
+['Cook in the big oven','Cook','The oven heats up, cooks, saves the dish and switches off.','SageMaker rents a GPU machine, opens the kit, loads the data, takes the keys and trains. It saves the model to S3 and shuts the machine down.','You pay only for the minutes used. The runtime cap is an oven timer: it stops a stuck job from running up a bill.',['github','door','ecr','safe','quota','oven','s3'],['order','show','pull','load','keys','permit','save'],`gh workflow run "Run bounded SageMaker training" -R "$GH_FULL" \\
+  --ref "$AWS_BRANCH" -f data_s3="$DATA_S3" \\
+  -f image_digest="$DIGEST" -f max_runtime_seconds=3600
+MSYS_NO_PATHCONV=1 aws logs tail /aws/sagemaker/TrainingJobs \\
+  --follow --region us-east-1
+export JOB=$(aws sagemaker list-training-jobs --region us-east-1 \\
+  --sort-by CreationTime --sort-order Descending --max-results 1 \\
+  --query 'TrainingJobSummaries[0].TrainingJobName' --output text)`,'The status is Completed and model.tar.gz is in S3. You can also watch it in the AWS Console under SageMaker AI, Training jobs, and in Weights & Biases. This needs a GPU quota of 1.'],
+['Taste the dish','Cook','Taste it before you serve anyone.','GitHub downloads the model, summarises articles it has never seen, compares them with human summaries and saves a report.','Finished training does not mean good results. ROUGE measures word overlap, not truth, so people must also read some summaries.',['github','door','s3'],['order','show'],`gh workflow run "Evaluate SageMaker model" -R "$GH_FULL" \\
+  --ref "$AWS_BRANCH" -f job_name="$JOB"
+gh run watch -R "$GH_FULL"
+aws s3 cp "s3://$DATA_BUCKET/uds-summarizer/jobs/$JOB/evaluation/results.json" -`,'The guide\'s 2,000-article run scored about 0.37 ROUGE-1.'],
+['Clean the kitchen','Close','Empty the shelves, hand back the badges, lock up.','Training stops by itself, but stored images, files and secrets keep costing a little until you remove them.','Forgotten resources are the usual cause of surprise bills. Keep the model if you need it for hosting.',['ecr','safe','cfn','s3'],[],`# Deletes things for good. Copy your model out first.
+aws ecr list-images --repository-name uds-summarizer-training --region us-east-1
+aws ecr batch-delete-image --repository-name uds-summarizer-training \\
+  --region us-east-1 --image-ids imageDigest="<digest>"   # repeat for each
+aws secretsmanager delete-secret --region us-east-1 \\
+  --secret-id uds-summarizer/training-credentials --recovery-window-in-days 7
+aws cloudformation delete-stack --stack-name uds-summarizer-training`,'describe-stacks says the stack does not exist.']];
+let cur=0,test=false,all=false,shown=new Set();
+const act=(el,f)=>{el.onclick=f;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}};
+function map(){
+ const s=S[cur],on=id=>all||s[5].includes(id),eo=id=>all||s[6].includes(id);
+ $('map').innerHTML=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="${R}"/></marker></defs>
+ <rect x="262" y="14" width="624" height="532" rx="14" fill="#fbdccb" stroke="${I}" stroke-width="4"/><text x="868" y="532" text-anchor="end" font-size="17" font-weight="700" fill="#7a2a1c">Kitchen = your AWS</text>`+
+ Object.entries(E).map(([k,e])=>`<g class="edge ${!all&&eo(k)?'on':''}" opacity="${eo(k)?1:.13}"><path d="${e[0]}" fill="none" stroke="${R}" stroke-width="4" marker-end="url(#ar)"/></g>`).join('')+
+ Object.entries(N).map(([k,n])=>{const h=test&&!shown.has(k);return `<g class="node" data-n="${k}" tabindex="0" role="button" aria-label="${h?'Hidden, tap to reveal':n.k+', '+n.a}" opacity="${on(k)||test?1:.32}" transform="translate(${n.x} ${n.y})"><rect x="-72" y="-60" width="144" height="136" fill="transparent"/>${n.d}<text y="54" text-anchor="middle" font-size="18" font-weight="700" stroke="#fdeade" stroke-width="${k==="door"?7:0}" paint-order="stroke" fill="${I}" ${k==='oven'?'dy="10"':''}>${h?'?':n.k}</text><text y="73" text-anchor="middle" font-size="15" stroke="#fdeade" stroke-width="${k==="door"?7:0}" paint-order="stroke" fill="#5b2c22" ${k==='oven'?'dy="10"':''}>${h?'tap to check':n.a}</text></g>`}).join('')+
+ (test?'':Object.entries(E).filter(([k])=>eo(k)).map(([,e])=>`<text x="${e[2]}" y="${e[3]}" text-anchor="middle" font-size="15" font-weight="700" fill="#8f1e0e" stroke="#fff1e6" stroke-width="5" paint-order="stroke">${e[1]}</text>`).join(''));
+ $('map').querySelectorAll('[data-n]').forEach(g=>act(g,()=>{const k=g.dataset.n;if(test){shown.has(k)?shown.delete(k):shown.add(k);map();$('map').querySelector(`[data-n=${k}]`).focus()}else{hush();go(N[k].s-1)}}));
+}
+function card(){const s=S[cur];
+ $('card').innerHTML=`<h2>Step ${cur+1}: ${s[0]}</h2><p class="big">${s[2]}</p><div class="two"><p><span class="lab">In plain words</span>${s[3]}</p><p><span class="lab">Why it matters, and what breaks</span>${s[4]}</p></div>
+ <div class="row"><button id="deep" aria-expanded="false" style="background:var(--red);color:#fff">Show me the real commands</button></div>
+ <div class="code" id="code" hidden><pre tabindex="0">${esc(s[7])}</pre><div class="row"><button id="copy">Copy commands</button></div><p class="note"><b>It worked if:</b> ${esc(s[8])}</p></div>`;
+ $('deep').onclick=()=>{const c=$('code');c.hidden=!c.hidden;$('deep').textContent=c.hidden?'Show me the real commands':'Hide the commands';$('deep').setAttribute('aria-expanded',!c.hidden)};
+ $('copy').onclick=()=>navigator.clipboard.writeText(s[7]).then(()=>$('copy').textContent='Copied',()=>$('copy').textContent='Select the text to copy');
+}
+function go(i,scroll){cur=(i+S.length)%S.length;all=false;map();card();[...$('steps').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===cur));const f=$('map').parentNode,x=S[cur][5].map(k=>N[k].x);f.scrollLeft=(Math.min(...x)+Math.max(...x))/2/900*f.scrollWidth-f.clientWidth/2;if(scroll)$('detail').scrollIntoView()}
+$('steps').innerHTML=S.map((s,i)=>`<button aria-label="Step ${i+1}: ${s[0]}">${i+1}</button>`).join('');[...$('steps').children].forEach((b,i)=>b.onclick=()=>{hush();go(i)});
+$('prev').onclick=()=>{hush();go(cur-1)};$('next').onclick=()=>{hush();go(all?0:cur+1)};$('mode-all').onclick=()=>{setM(false);all=true;map()};
+function setM(t){test=t;shown.clear();$('mode-learn').setAttribute('aria-pressed',!t);$('mode-test').setAttribute('aria-pressed',t);map()}
+$('mode-learn').onclick=()=>{all=false;setM(false)};$('mode-test').onclick=()=>{all=false;setM(true)};
+const F=[['Ready','Tools, permit, ID'],['Build','Storeroom, blueprint'],['Connect','Addresses, badge test, safe'],['Cook','Pack, prepare, cook, taste'],['Close','Clean up']];
+$('fingers').innerHTML=F.map(f=>{const n=S.map((s,i)=>s[1]===f[0]?i+1:0).filter(Boolean);return `<button data-i="${n[0]-1}"><b>${f[0]}</b><span>${f[1]}</span><span>${n.length>1?'Steps '+n[0]+' to '+n.at(-1):'Step '+n[0]}</span></button>`}).join('');
+$('fingers').querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.i,1));
+const M=[
+['Who gives orders?',[['AWS CLI','A remote control for Amazon.','Command-line tool that calls AWS APIs using the access key of your IAM user.'],['GitHub Actions','The manager who follows written instructions.','Runs the workflow files in .github/workflows on temporary machines. It launches training but does not train.'],['CloudFormation','The blueprint that builds the fittings.','Infrastructure as code. The template creates four resources and tracks them as one stack.']]],
+['Who is allowed in?',[['OIDC','Show an ID card and receive a day pass.','GitHub signs a token. AWS checks its audience and subject, then returns temporary credentials. No AWS key is stored in GitHub.'],['IAM roles','Badges that open only certain doors.','GitHubRole pushes images, writes data and starts jobs. TrainingRole pulls the image, uses S3, reads the secret and writes logs.'],['PassRole','Permission to hand the oven its badge.','iam:PassRole lets GitHubRole attach only TrainingRole, and only to SageMaker.']]],
+['What keeps it safe?',[['Runtime cap','The oven timer.','MaxRuntimeInSeconds. The script accepts 60 to 14,400 seconds. It limits time, not your total bill.'],['Image digest','A fingerprint of the sealed box.','A sha256 value for the exact image. Tags are immutable too, and the workflow checks which commit built it.'],['Budget alert','A message when spending passes a limit.','AWS Budgets sends an email. It warns you but does not stop resources by default.']]],
+['Where is it stored?',[['S3','The storeroom.','Object storage for datasets, checkpoints, model.tar.gz and evaluation reports under the uds-summarizer/ prefix.'],['ECR','The shelf for packed kits.','A private Docker image registry inside your AWS account.'],['Secrets Manager','The locked safe.','Encrypted token storage. The job gets the secret\'s ARN, then fetches the value when it starts.']]],
+['What does the work?',[['SageMaker','A cook who brings the oven, works and leaves.','A managed training job on one ml.g5.xlarge. It starts the machine, runs your container and shuts it down.'],['Docker image','Recipe and tools in one box.','docker/Dockerfile.train packages the code and fixed library versions for linux/amd64.'],['FLAN-T5','A cook who already knows the basics.','A Google language model with about 248 million parameters. Fine-tuning teaches it news summaries, rather than starting from zero.']]],
+['How do I check it?',[['CloudWatch','The kitchen camera.','Training logs appear live under /aws/sagemaker/TrainingJobs.'],['W&B','A chart of how cooking is going.','Weights & Biases shows loss curves and GPU use during training. It is optional here.'],['ROUGE','A score for matching the human summary.','Measures word overlap from 0 to 1. It does not check whether the facts are right.']]]];
+const hue=['#c9301c','#0f6a72','#8a5a00','#a8481a','#7b2f5b','#2f6b3c'];
+function mm(sel){let h='',l='';M.forEach((b,i)=>{const L=i<3,row=i%3,y=92+row*178,bx=L?300:600,lx=L?14:716;h+=`<path d="M450 270Q${L?400:500} ${y} ${bx} ${y}" fill="none" stroke="${hue[i]}" stroke-width="6"/>`;
+ b[1].forEach((f,j)=>{const ly=y-54+j*54;h+=`<path d="M${bx} ${y}Q${L?235:665} ${ly} ${L?184:716} ${ly}" fill="none" stroke="${hue[i]}" stroke-width="3"/>`;const s=sel===i+'-'+j;
+ l+=`<g role="button" tabindex="0" data-l="${i}-${j}" aria-label="${f[0]}"><rect x="${lx}" y="${ly-22}" width="170" height="44" rx="22" fill="${hue[i]}" stroke="${s?B:'none'}" stroke-width="6"/><text x="${lx+85}" y="${ly+6}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">${f[0].replace('&','&amp;')}</text></g>`});
+ const w=b[0].split(' '),m=Math.ceil(w.length/2);l+=`<rect x="${bx-64}" y="${y-29}" width="128" height="58" rx="12" fill="#fff" stroke="${hue[i]}" stroke-width="4"/><text text-anchor="middle" font-size="16" font-weight="700" fill="${I}"><tspan x="${bx}" y="${y-4}">${w.slice(0,m).join(' ')}</tspan><tspan x="${bx}" y="${y+16}">${w.slice(m).join(' ')}</tspan></text>`});
+ $('mm').innerHTML=h+l+`<circle cx="450" cy="270" r="62" fill="${B}" stroke="${I}" stroke-width="4"/><text text-anchor="middle" font-size="16" font-weight="700" fill="${I}"><tspan x="450" y="264">Train a model</tspan><tspan x="450" y="288">on AWS</tspan></text>`;
+ $('mm').querySelectorAll('[data-l]').forEach(g=>act(g,()=>{mm(g.dataset.l);$('mm').querySelector(`[data-l="${g.dataset.l}"]`).focus({preventScroll:true})}));
+ const [i,j]=sel.split('-'),f=M[i][1][j];$('mmcard').innerHTML=`<h3>${esc(f[0])}</h3><p><span class="lab">Plain</span>${esc(f[1])}</p><p><span class="lab">Technical</span>${esc(f[2])}</p>`}
+let left,at;function game(){at=0;left=S.map((_,i)=>i);for(let i=left.length-1;i;i--){const j=Math.random()*(i+1)|0;[left[i],left[j]]=[left[j],left[i]]}$('done').innerHTML='';$('gmsg').textContent='Tap the first step.';pool()}
+function pool(){$('pool').innerHTML=left.map(i=>`<button data-i="${i}">${S[i][0]}</button>`).join('');$('pool').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===at){$('done').insertAdjacentHTML('beforeend',`<li>${S[i][0]}</li>`);left=left.filter(x=>x!==i);at++;$('gmsg').textContent=left.length?`Right. ${left.length} to go.`:'All 13 in order. Now say them aloud without the page.';pool()}else{b.className='no';$('gmsg').textContent=`Not yet. Think of the "${S[at][1]}" finger.`}})}
+$('again').onclick=game;
+const Q=[['Why not train on your laptop?','A laptop without a strong GPU is far slower. The project guide says CPU training can take 10 to 30 times longer. On AWS you rent the GPU for minutes and pay only for that time.'],
+['Does GitHub train the model?','No. GitHub starts the job and watches it. The training happens on a SageMaker GPU machine.'],
+['Why use OIDC when an access key is simpler?','A stored key works until someone removes it, so a leak is serious. OIDC gives temporary credentials, and only to one repository and one branch.'],
+['Why are there two roles?','Each machine gets only what it needs. GitHub can start jobs but cannot read the secret. SageMaker can read the secret but cannot start jobs. This is least privilege.'],
+['Why are tokens stored in both GitHub and AWS?','They serve different machines. GitHub secrets are for data preparation and evaluation on GitHub. Secrets Manager is for the training container on AWS.'],
+['What is the difference between a tag and a digest?','A tag is a name label. A digest is a fingerprint calculated from the content. Using the digest proves exactly which image was trained.'],
+['How do you control cost?','One machine, a runtime cap, a small first run, a budget alert and cleanup. Spot instances can cut the price further but may be interrupted.'],
+['What happens if training stops halfway?','Checkpoints are saved to S3 every 100 steps. The job can continue from one if it is set up to resume.'],
+['How do you know the model is good?','Score it on unseen articles with ROUGE and compare with the untrained model. Then read examples, because in this project the untrained model scored slightly higher on ROUGE while the trained one was better on facts.'],
+['What would you improve for production?','Separate development and production accounts, an approval before paid training, a model registry with versions, monitoring after launch and an automatic quality gate.']];
+$('qa').innerHTML=Q.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('');
+const P=['Walk through all 13 steps on the map, then tell the kitchen story to a friend or family member.','Say the five finger words and the steps under each. Finish the ordering game with no mistakes.','Use "Hide names" and name all nine objects. Then draw the map on paper from memory.','Do steps 1 to 5 yourself. Before each command, say what it will do.','Do steps 6 to 10. If something fails, read the error and guess the cause before asking for help.','Train on Colab, or on SageMaker if your quota is approved. Explain what each part of the log means.','Delete everything and rebuild using only your own notes. Record yourself giving the 2-minute version.'];
+let sv={};try{sv=JSON.parse(localStorage.getItem('kitchen-plan')||'{}')}catch(e){}
+$('plan').innerHTML=P.map((p,i)=>`<label><input type="checkbox" id="plan-${i}" ${sv[i]?'checked':''}><span><b>Sitting ${i+1}.</b> ${p}</span></label>`).join('');
+$('plan').onchange=e=>{sv[e.target.id.slice(5)]=e.target.checked;try{localStorage.setItem('kitchen-plan',JSON.stringify(sv))}catch(x){}};
+const sy=window.speechSynthesis;let run=0;
+// Always Microsoft Zira. Devices without her use their closest US English voice.
+const pick=()=>{const a=sy.getVoices(),f=x=>a.find(v=>x.test(v.name+' '+v.lang));return f(/zira/i)||f(/(aria|jenny|samantha|google us english).*en.US/i)||f(/en.US/i)||f(/ en/i)};
+sy?.getVoices();const ready=()=>new Promise(ok=>{if(sy.getVoices().length)return ok();const t=setTimeout(ok,1500);sy.addEventListener?.('voiceschanged',()=>{clearTimeout(t);ok()},{once:true})});
+function hush(){run++;sy?.cancel();$('tour').textContent='Play the voice tour';$('tour').setAttribute('aria-pressed',false)}
+function speak(t){hush();const id=run,parts=t.match(/[^.?!]+[.?!]+["']?(?=\s|$)|\S[^]*$/g)||[t];if(!sy){$('cap').textContent='This browser has no voice. Please open the page in Chrome or Edge.';return Promise.resolve(false)}
+ return new Promise(done=>{let i=0;const nx=()=>{if(id!==run)return done(false);if(i>=parts.length)return done(true);const txt=parts[i++].trim(),u=new SpeechSynthesisUtterance(txt);const v=pick();if(v)u.voice=v;u.lang=v?v.lang:'en-US';u.rate=+$('rate').value;let ok=false;
+ u.onstart=()=>{ok=true;if(id===run)$('cap').textContent=txt};u.onend=nx;u.onerror=()=>{if(id===run){$('cap').textContent='The voice could not play. Please open the page in Chrome or Edge.';hush()}done(false)};window.lastU=u;sy.speak(u);setTimeout(()=>{if(!ok&&id===run)$('cap').textContent='No sound yet. Please open the page in Chrome or Edge.'},5000)};ready().then(nx)})}
+const say=i=>`Step ${i+1}. ${S[i][0]}. ${S[i][2]} ${S[i][3]} Why does it matter? ${S[i][4]}`;
+$('hear').onclick=()=>speak(say(cur));$('hush').onclick=hush;
+const HI='Welcome to M L Ops Unboxed. Think of AWS as a professional kitchen that you rent. You order through GitHub, AWS cooks, and S3 keeps the finished dish.',BYE='That is the whole journey. Remember five words: Ready, Build, Connect, Cook, Close.';
+$('tour').onclick=async()=>{setM(false);const from=all?0:cur,mark=()=>{$('tour').textContent='Tour is playing';$('tour').setAttribute('aria-pressed',true)};let p=speak(HI);mark();if(!await p)return;for(let i=from;i<S.length;i++){go(i);p=speak(say(i));mark();if(!await p)return}p=speak(BYE);mark();if(await p)hush()};
+const X=[['What are RunPod and Modal, another GPU provider?','They are companies that rent GPUs. You can train there if AWS gives you no quota, then copy the model to S3.'],['What are FastAPI and Streamlit, hosting or serving the model?','FastAPI answers requests using the trained model. Streamlit is the simple screen people use. Hosting them is the stage after training.'],['What is Logfire monitoring?','Logfire records what the live application does, so you can find errors and slow requests.'],['Can I train on my own Mac or computer locally?','Yes, with an NVIDIA GPU or a powerful Apple Mac. On a normal processor it is very slow, so use a small sample.'],['Who is allowed to start the training job?','You start a GitHub workflow. GitHub then uses its temporary badge, called GitHubRole, to ask SageMaker to create the job. SageMaker works with its own badge, TrainingRole.'],['What is AWS cloud?','AWS is Amazon\'s service for renting computers and storage over the internet. You pay for what you use instead of buying machines.'],['What is a quota limit increase?','A quota is the number of machines of one type that AWS lets you run. If it is 0, request an increase in Service Quotas. Approval is AWS\'s decision and can take days.'],['How can I train free without paying money?','Use the Colab notebook in the project with a free GPU, when one is available. You can still practise the AWS steps that need no GPU.'],['Why do I get AccessDenied, not authorized or permission error?','At the badge test, the GitHub ID in the AWS role usually does not match your real repository. Compare the subject printed by the canary with your GH_SUBJECT value, then deploy the blueprint again.'],['Why do I get repository not found 404?','Check that git remote -v shows your own GitHub account, that the repository exists there, and that gh auth status shows the right login.'],['Which region should I use?','Use us-east-1 everywhere. The project workflows are fixed to that region.'],['What is fine tuning?','You take a model that already knows language and teach it one job with examples. Here the job is summarising news.'],['What is training data, validation and test?','Training data teaches the model. Validation data checks progress. Test data stays hidden until the end, so the final score is honest.'],['What is a GPU?','A GPU is a chip that does many small calculations at the same time. That makes it much faster than a normal processor for training models.'],['What is Docker?','Docker packs code and its libraries into one box called an image, so it runs the same way on any suitable machine.'],['How long does training take?','The project guide measured about five and a half minutes for 2,000 articles on one g5.xlarge machine.'],['What is the full architecture flow in order?','Get tools, check the quota, find your GitHub ID, create S3, deploy the blueprint, set GitHub variables, test the badge, store the keys, publish the image, prepare the data, train, evaluate, and clean up.']];
+const KB=[...X,...Q,...S.map(s=>[s[0]+' '+s[1],s[2]+' '+s[3]+' '+s[4],s[0]]),...M.flatMap(b=>b[1].map(f=>['What is '+f[0],f[1]+' '+f[2],f[0]]))];
+const SW=new Set('a an the is are was do does did i we you it to of in on for and or my your this that with can how what why when which who be if me need use used get so not tell about have has'.split(' ')),SN={price:'cost',money:'cost',bill:'cost',pay:'cost',paying:'cost',expensive:'cost',charge:'cost',bucket:'s3',storage:'s3',storeroom:'s3',oven:'sagemaker',password:'secret',token:'secret',key:'secret',safe:'secret',badge:'oidc',login:'oidc',blueprint:'cloudformation',container:'docker',limit:'quota',permit:'quota',delete:'clean',cleanup:'clean',remove:'clean',score:'rouge',denied:'accessdenied',permission:'accessdenied',log:'cloudwatch',actions:'github',time:'long',mumbai:'region',laptop:'laptop'};
+const tk=t=>[...new Set(t.toLowerCase().replace(/access denied/g,'accessdenied').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!SW.has(w)).map(w=>{const z=w.length>3&&!/ss$|aws$/.test(w)?w.replace(/s$/,''):w;return SN[w]||SN[z]||z}))];
+const IX=KB.map(k=>[tk(k[0]),tk(k[1])]),df={};IX.forEach(([a,b])=>new Set([...a,...b]).forEach(w=>df[w]=(df[w]||0)+1));
+function find(q){const t=tk(q);let best=-1,sc=0;IX.forEach(([a,b],i)=>{let n=0,hit=0;t.forEach(w=>{const v=Math.log(1+KB.length/(df[w]||1));if(a.includes(w)){n+=3*v;hit+=2}else if(b.includes(w)){n+=v;hit++}});n/=1+.12*a.length;if(hit>1&&n>sc){sc=n;best=i}});return sc>2.2?KB[best]:null}
+function ask(q){q=q.trim();if(!q)return;const k=find(q),h=document.createElement('h3'),p=document.createElement('p');h.textContent=k?(k[2]||k[0]):'I have no prepared answer for that';p.textContent=k?k[1]:'Try a simpler word such as S3, badge, quota, cost or Docker. For anything else, ask an AI assistant or open an issue on the project.';$('ans').replaceChildren(h,p);speak(p.textContent)}
+$('askf').onsubmit=e=>{e.preventDefault();ask($('q').value)};
+$('sugg').innerHTML=['Why do we need S3?','How much does it cost?','What is OIDC?','Why AccessDenied?','How can I train for free?'].map(q=>`<button>${q}</button>`).join('');$('sugg').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('q').value=b.textContent;ask(b.textContent)});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR&&window.top===window){const m=$('mic');m.hidden=false;m.onclick=()=>{hush();const c=new SR();c.lang='en-IN';m.textContent='Listening';c.onresult=e=>{$('q').value=e.results[0][0].transcript;ask($('q').value)};c.onerror=()=>{$('ans').innerHTML='<h3>I could not hear you</h3><p>Allow the microphone for this page, or type your question.</p>'};c.onend=()=>m.textContent='Speak my question';c.start()}}
+addEventListener('pagehide',hush);
+go(0);all=true;map();mm('1-0');game();
+}</script></body></html>
